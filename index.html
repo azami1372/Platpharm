@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="fa">
+<head>
+<meta charset="UTF-8">
+<title>سامانه پخش دارو</title>
+<style>
+  body { font-family: sans-serif; direction: rtl; max-width: 900px; margin: auto; }
+  table { width: 100%; border-collapse: collapse; margin-top: 15px; }
+  th, td { border: 1px solid #ccc; padding: 8px; text-align: center; }
+  input, select { margin: 5px; padding: 5px; }
+</style>
+</head>
+<body>
+
+<h2>لیست محصولات</h2>
+
+<div>
+  <input type="text" id="search" placeholder="جست‌وجو...">
+  <select id="provinceFilter">
+    <option value="">همه استان‌ها</option>
+    <option value="تهران">تهران</option>
+    <option value="اصفهان">اصفهان</option>
+  </select>
+  <select id="sort">
+    <option value="">مرتب‌سازی</option>
+    <option value="price">قیمت</option>
+    <option value="stock">موجودی</option>
+  </select>
+</div>
+
+<table>
+  <thead>
+    <tr>
+      <th>نام محصول</th>
+      <th>شرکت پخش</th>
+      <th>استان</th>
+      <th>قیمت</th>
+      <th>موجودی</th>
+      <th>شرایط فروش</th>
+    </tr>
+  </thead>
+  <tbody id="productList"></tbody>
+</table>
+
+<script>
+const data = [
+  {id:1, name:"آموکسی‌سیلین 500", company:"شرکت پخش الف", province:"تهران", city:"تهران", price:25000, stock:120, sale_conditions:"حداقل سفارش 10 بسته"},
+  {id:2, name:"استامینوفن 325", company:"شرکت پخش ب", province:"اصفهان", city:"اصفهان", price:15000, stock:200, sale_conditions:"ارسال رایگان بالای 500 هزار تومان"}
+];
+
+function render(products) {
+  document.getElementById("productList").innerHTML = products.map(p => `
+    <tr>
+      <td>${p.name}</td>
+      <td>${p.company}</td>
+      <td>${p.province}</td>
+      <td>${p.price}</td>
+      <td>${p.stock}</td>
+      <td>${p.sale_conditions}</td>
+    </tr>
+  `).join('');
+}
+
+function filterData() {
+  let search = document.getElementById("search").value.trim();
+  let province = document.getElementById("provinceFilter").value;
+  let sort = document.getElementById("sort").value;
+
+  let filtered = data.filter(p => 
+    p.name.includes(search) && 
+    (province === "" || p.province === province)
+  );
+
+  if (sort) {
+    filtered.sort((a,b) => a[sort] - b[sort]);
+  }
+
+  render(filtered);
+}
+
+document.getElementById("search").addEventListener("input", filterData);
+document.getElementById("provinceFilter").addEventListener("change", filterData);
+document.getElementById("sort").addEventListener("change", filterData);
+
+render(data);
+</script>
+
+</body>
+</html>
